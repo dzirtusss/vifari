@@ -58,6 +58,12 @@ local mapping = {
   ["yf"] = "cmdCopyLinkUrlToClipboard",
 }
 
+local markConfig = {
+  fontSize = 14,
+  xOffset = 0,
+  yOffset = 0,
+}
+
 local config = {
   doublePressDelay = 0.3, -- seconds
   showLogs = false,
@@ -74,6 +80,7 @@ local config = {
   -- feel free to add more if needed, and ping me on GH to add to the repo
   -- \x7f is delete (backspace) on MacBook keyboard
   acceptableChars = "[%a%d%[%]%$\x7f\"\\']",
+  markConfig = markConfig,
 }
 
 --------------------------------------------------------------------------------
@@ -370,12 +377,11 @@ function marks.drawOne(markIndex)
   mark.position = mark.element:attributeValue("AXFrame")
 
   local padding = 2
-  local fontSize = 14
   local bgRect = hs.geometry.rect(
-    mark.position.x,
-    mark.position.y,
-    fontSize * 1.5 + 2 * padding,
-    fontSize + 2 * padding
+    mark.position.x - config.markConfig.xOffset,
+    mark.position.y - config.markConfig.yOffset,
+    config.markConfig.fontSize * 1.5 + 2 * padding,
+    config.markConfig.fontSize + 2 * padding
   )
 
   local fillColor
@@ -399,7 +405,7 @@ function marks.drawOne(markIndex)
     text = allCombinations[markIndex],
     textAlignment = "center",
     textColor = { ["red"] = 0, ["green"] = 0, ["blue"] = 0, ["alpha"] = 1 },
-    textSize = fontSize,
+    textSize = config.markConfig.fontSize,
     padding = padding,
     frame = { x = bgRect.x - visibleArea.x, y = bgRect.y - visibleArea.y, w = bgRect.w, h = bgRect.h }
   })

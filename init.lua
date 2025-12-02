@@ -74,6 +74,7 @@ local config = {
   -- feel free to add more if needed, and ping me on GH to add to the repo
   -- \x7f is delete (backspace) on MacBook keyboard
   acceptableChars = "[%a%d%[%]%$\x7f\"\\']",
+  disableOnSites = {},
 }
 
 --------------------------------------------------------------------------------
@@ -614,12 +615,31 @@ local function vimLoop(char)
   end
 end
 
+local function doesStringMatchAnyRegex(str, regexArray)
+  for _, pattern in ipairs(regexArray) do
+    if string.match(str, pattern) then
+      return true
+    end
+  end
+  return false
+end
+
 local function eventHandler(event)
   cached = {}
 
   -- NOTE: protects from AppLaunchers like Spotlight which show special windows
   -- TODO: fix mode icon switching
   if not isSafariWindowActive() then return false end
+
+  -- Disable if we're on any of the configured urls to ignore
+  local axURL = current.rootElement():attributeValue("AXURL")
+  if axURL then
+    if doesStringMatchAnyRegex(axURL.url, config.disableOnSites) then
+      logWithTimestamp("Vifari is disabled on this site")
+      return false
+    end
+  end
+
 
   for key, modifier in pairs(event:getFlags()) do
     if modifier and key ~= "shift" then return false end

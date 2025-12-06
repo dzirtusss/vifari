@@ -76,7 +76,11 @@ spoon.Vifari:start({
         ["j"] = "cmdScrollDownFast",  -- Change existing mapping
         ["n"] = { "cmd", "n" },       -- Add new mapping
         ["x"] = false,                -- Disable a mapping
-    }
+    },
+    disableOnSites = {
+        "^https?://mail.google.com/.*",
+        "^https?://calendar.google.com/.*",
+    },
 })
 ```
 
